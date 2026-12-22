@@ -3,7 +3,9 @@ package xyz.uwutils.runtime;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -40,6 +42,7 @@ import org.objectweb.asm.tree.ParameterNode;
  */
 final class Mappings {
     private static final String RESOURCE = "/xyz/uwutils/runtime/mappings-1.8.9.txt";
+    private static final String RESOURCE_CMPACK = "/xyz/uwutils/runtime/mappings-cmpack.txt";
 
     private static Mappings instance;
     private static boolean loaded;
@@ -75,14 +78,18 @@ final class Mappings {
     /** Unique member names for string constants, both directions. */
     private final Map<String, String> nameFwd = new HashMap<String, String>();
     private final Map<String, String> nameRev = new HashMap<String, String>();
+    /** Direct supertypes (named classes) for inherited member lookups. */
+    private final Map<String, List<String>> supers =
+            new HashMap<String, List<String>>();
 
     private Mappings() {
     }
 
     private static Mappings load() {
-        InputStream stream = Mappings.class.getResourceAsStream(RESOURCE);
+        String resource = "cmpack".equals(namespace()) ? RESOURCE_CMPACK : RESOURCE;
+        InputStream stream = Mappings.class.getResourceAsStream(resource);
         if (stream == null) {
-            RuntimeLog.failure("mappings", new IOException("missing " + RESOURCE));
+            RuntimeLog.failure("mappings", new IOException("missing " + resource));
             return null;
         }
         try {
@@ -109,7 +116,9 @@ final class Mappings {
 
     private void parse(String text) {
         String namespace = namespace();
-        boolean official = "official".equals(namespace);
+        // CMPack tables mirror the official layout: the right-hand columns
+        // hold the obfuscated runtime names.
+        boolean official = "official".equals(namespace) || "cmpack".equals(namespace);
         boolean named = "named".equals(namespace);
         String[] lines = text.split("\n");
         for (String line : lines) {
@@ -151,6 +160,15 @@ final class Mappings {
                 } else if (!nameRev.get(runtimeName).equals(parts[0])) {
                     nameRev.remove(runtimeName); // ambiguous inverse: refuse
                 }
+            } else if ("S".equals(kind) && parts.length >= 2) {
+                List<String> parents = supers.get(parts[0]);
+                if (parents == null) {
+                    parents = new ArrayList<String>();
+                    supers.put(parts[0], parents);
+                }
+                if (!parents.contains(parts[1])) {
+                    parents.add(parts[1]);
+                }
             }
         }
     }
@@ -186,9 +204,9 @@ final class Mappings {
         convert(node, clsFwd, memFwd, nameFwd, false);
     }
 
-    private static void convert(ClassNode node, Map<String, String> cls,
-                                Map<String, String> mem, Map<String, String> names,
-                                boolean toSrg) {
+    private void convert(ClassNode node, Map<String, String> cls,
+                         Map<String, String> mem, Map<String, String> names,
+                         boolean toSrg) {
         String rawName = node.name;
         node.name = className(rawName, cls);
         if (node.superName != null) {
@@ -255,9 +273,9 @@ final class Mappings {
         }
     }
 
-    private static void convertInsn(AbstractInsnNode insn, Map<String, String> cls,
-                                    Map<String, String> mem, Map<String, String> names,
-                                    boolean toSrg) {
+    private void convertInsn(AbstractInsnNode insn, Map<String, String> cls,
+                             Map<String, String> mem, Map<String, String> names,
+                             boolean toSrg) {
         if (insn instanceof MethodInsnNode) {
             MethodInsnNode call = (MethodInsnNode) insn;
             String sourceOwner = call.owner;
@@ -358,17 +376,34 @@ final class Mappings {
      * owner and desc in SRG, so they are converted here. On a miss the name is
      * left alone so non-MC members pass through untouched.
      */
-    private static String member(String ownerKey, String name, String sourceDesc,
-                                 Map<String, String> mem, Map<String, String> names,
-                                 Map<String, String> cls, boolean toSrg) {
+    private String member(String ownerKey, String name, String sourceDesc,
+                          Map<String, String> mem, Map<String, String> names,
+                          Map<String, String> cls, boolean toSrg) {
         if (name.equals("<init>") || name.equals("<clinit>")) {
             return name;
         }
         String ownerInKey = toSrg ? className(ownerKey, cls) : ownerKey;
         String descInKey = toSrg ? desc(sourceDesc, cls) : sourceDesc;
-        String hit = mem.get(ownerInKey + '|' + name + '|' + descInKey);
-        if (hit != null) {
-            return hit;
+        // Walk the class's supertypes: bytecode references inherited members
+        // through the subclass, while the table keys them by declaring class.
+        ArrayList<String> queue = new ArrayList<String>();
+        HashSet<String> seen = new HashSet<String>();
+        queue.add(ownerInKey);
+        for (int qi = 0; qi < queue.size(); qi++) {
+            String candidate = queue.get(qi);
+            if (candidate == null || !seen.add(candidate)) {
+                continue;
+            }
+            String hit = mem.get(candidate + '|' + name + '|' + descInKey);
+            if (hit != null) {
+                return hit;
+            }
+            List<String> parents = supers.get(candidate);
+            if (parents != null) {
+                for (int i = 0; i < parents.size(); i++) {
+                    queue.add(parents.get(i));
+                }
+            }
         }
         String byName = names.get(name);
         return byName != null ? byName : name;

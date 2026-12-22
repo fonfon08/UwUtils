@@ -14,7 +14,10 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -71,8 +74,12 @@ public final class PayloadLoader {
         boolean forge = loadClass(gameLoader,
                 "net.minecraftforge.common.MinecraftForge") != null;
         System.setProperty("uwutils.forge", forge ? "true" : "false");
-        if ("official".equals(namespace) || "named".equals(namespace)) {
-            byte[] mappingBytes = entries.get(MAPPINGS_RESOURCE);
+        boolean remap = "official".equals(namespace) || "named".equals(namespace)
+                || "cmpack".equals(namespace);
+        if (remap) {
+            String resource = "cmpack".equals(namespace)
+                    ? "xyz/uwutils/runtime/mappings-cmpack.txt" : MAPPINGS_RESOURCE;
+            byte[] mappingBytes = entries.get(resource);
             if (mappingBytes == null) {
                 throw new IOException("missing runtime mappings resource");
             }
@@ -165,6 +172,16 @@ public final class PayloadLoader {
         if (loadClass(gameLoader, "ave") != null) {
             return "official";
         }
+        // CMPack 1.8.9 ships the whole game under two-to-four character
+        // obfuscated names with SRG-like members remapped per class: the
+        // Minecraft class itself is iE, and neither the MCP class name nor the
+        // notch name resolves. Confirm the shape before declaring the table.
+        Class<?> cmpack = loadClass(gameLoader, "iE");
+        if (cmpack != null
+                && cmpack.getDeclaredFields().length >= 40
+                && cmpack.getDeclaredMethods().length >= 30) {
+            return "cmpack";
+        }
         return null;
     }
 
@@ -201,27 +218,51 @@ public final class PayloadLoader {
 
     /**
      * Rewrites every payload class from the SRG namespace the jar is built in
-     * to the official (notch) or named (MCP) namespace the running game uses,
-     * before the loader map is handed to a class loader.
+     * to the official (notch), named (MCP) or CMPack namespace the running
+     * game uses, before the loader map is handed to a class loader.
      */
     private static void applyNamespaceRemap(Map<String, byte[]> entries,
             byte[] mappingBytes, String namespace) throws IOException {
-        boolean official = "official".equals(namespace);
+        // CMPack tables carry the obfuscated names in both right-hand columns.
+        boolean official = !"named".equals(namespace);
         Map<String, String> classes = new HashMap<String, String>();
         Map<String, String> members = new HashMap<String, String>();
         Map<String, String> names = new HashMap<String, String>();
-        parseMappings(mappingBytes, official, classes, members, names);
+        Map<String, List<String>> supers = new HashMap<String, List<String>>();
+        parseMappings(mappingBytes, official, classes, members, names, supers);
+        // Parent chains let an inherited member resolve through the payload's
+        // own superclasses (and then the mapped game hierarchy) instead of
+        // being missed by the exact owner key.
+        Map<String, List<String>> hierarchy = new HashMap<String, List<String>>();
         for (Map.Entry<String, byte[]> entry : entries.entrySet()) {
             if (!entry.getKey().endsWith(".class")) {
                 continue;
             }
-            entry.setValue(remapClass(entry.getValue(), classes, members, names));
+            String[] header = readClassHeader(entry.getValue());
+            if (header == null) {
+                continue;
+            }
+            ArrayList<String> parents = new ArrayList<String>();
+            for (int i = 1; i < header.length; i++) {
+                if (header[i] != null) {
+                    parents.add(header[i]);
+                }
+            }
+            hierarchy.put(header[0], parents);
+        }
+        for (Map.Entry<String, byte[]> entry : entries.entrySet()) {
+            if (!entry.getKey().endsWith(".class")) {
+                continue;
+            }
+            entry.setValue(remapClass(entry.getValue(), classes, members, names,
+                    supers, hierarchy));
         }
     }
 
     private static void parseMappings(byte[] mappingBytes, boolean official,
             Map<String, String> classes, Map<String, String> members,
-            Map<String, String> names) throws IOException {
+            Map<String, String> names, Map<String, List<String>> supers)
+            throws IOException {
         String text = new String(mappingBytes, "UTF-8");
         int start = 0;
         int length = text.length();
@@ -245,6 +286,15 @@ public final class PayloadLoader {
                             official ? parts[4] : parts[5]);
                 } else if (kind == 'N' && parts.length == 4) {
                     names.put(parts[1], official ? parts[2] : parts[3]);
+                } else if (kind == 'S' && parts.length == 3) {
+                    List<String> parents = supers.get(parts[1]);
+                    if (parents == null) {
+                        parents = new ArrayList<String>();
+                        supers.put(parts[1], parents);
+                    }
+                    if (!parents.contains(parts[2])) {
+                        parents.add(parts[2]);
+                    }
                 }
             }
             start = end + 1;
@@ -271,7 +321,8 @@ public final class PayloadLoader {
     }
 
     private static byte[] remapClass(byte[] in, Map<String, String> classes,
-            Map<String, String> members, Map<String, String> names)
+            Map<String, String> members, Map<String, String> names,
+            Map<String, List<String>> supers, Map<String, List<String>> hierarchy)
             throws IOException {
         if (in.length < 10 || (in[0] & 0xFF) != 0xCA || (in[1] & 0xFF) != 0xFE) {
             return in;
@@ -343,6 +394,35 @@ public final class PayloadLoader {
                     : new String(utfs.get(k), "ISO-8859-1"));
         }
         int originalSize = tags.size();
+        int structureStart = p;
+        int thisClassIndex = u2(in, structureStart + 2);
+        int[] thisClassEntry = refs.get(thisClassIndex - 1);
+        String thisClassName = orig.get(thisClassEntry[0] - 1);
+
+        // The transform rule engines compare against SRG method and field
+        // descriptors held as string constants. Point those constants at
+        // untouched copies before Pass A rewrites the shared class entries.
+        boolean preserveStrings = thisClassName.equals(
+                "xyz/uwutils/runtime/RuntimeTransformer")
+                || thisClassName.equals(
+                "xyz/uwutils/runtime/RuntimeDriver");
+        if (preserveStrings) {
+            HashMap<Integer, Integer> stringCopies = new HashMap<Integer, Integer>();
+            for (int k = 0; k < originalSize; k++) {
+                if (tags.get(k).intValue() != 8) {
+                    continue;
+                }
+                int[] ref = refs.get(k);
+                int originalIndex = ref[0];
+                Integer copy = stringCopies.get(Integer.valueOf(originalIndex));
+                if (copy == null) {
+                    copy = Integer.valueOf(appendUtf(tags, utfs, refs, raws,
+                            orig.get(originalIndex - 1)));
+                    stringCopies.put(Integer.valueOf(originalIndex), copy);
+                }
+                ref[0] = copy.intValue();
+            }
+        }
 
         // Pass A: class names and descriptors (and signatures) carry class
         // references; every occurrence is rewritten the same way, so shared
@@ -382,10 +462,8 @@ public final class PayloadLoader {
             String owner = orig.get(ownerNameIndex - 1);
             String name = orig.get(natNameIndex - 1);
             String desc = orig.get(natDescIndex - 1);
-            String official = members.get(owner + "|" + name + "|" + desc);
-            if (official == null && isGameOwner(owner, classes)) {
-                official = names.get(name);
-            }
+            String official = resolveMember(owner, name, desc, classes,
+                    members, names, supers, hierarchy);
             if (official == null) {
                 continue;
             }
@@ -401,13 +479,10 @@ public final class PayloadLoader {
         }
 
         // Pass C: members declared by the payload that override game methods
-        // (O rows, keyed by the payload class itself). The descriptor is
+        // (O rows, keyed by the payload class itself, or an inherited match
+        // found by walking the payload/game hierarchy). The descriptor is
         // already official after Pass A, so only the name index changes.
-        int structureStart = p;
         ByteArrayOutputStream body = new ByteArrayOutputStream();
-        int thisClassIndex = u2(in, structureStart + 2);
-        int[] thisClassEntry = refs.get(thisClassIndex - 1);
-        String thisClassName = orig.get(thisClassEntry[0] - 1);
         body.write(in, structureStart, 6);
         p = structureStart + 6;
         int interfaceCount = u2(in, p);
@@ -417,10 +492,10 @@ public final class PayloadLoader {
             body.write(in, p, 2);
             p += 2;
         }
-        p = copyMembers(in, p, body, orig, members, thisClassName,
-                tags, utfs, refs, raws, false);
-        p = copyMembers(in, p, body, orig, members, thisClassName,
-                tags, utfs, refs, raws, true);
+        p = copyMembers(in, p, body, orig, members, thisClassName, classes,
+                names, hierarchy, supers, tags, utfs, refs, raws, false);
+        p = copyMembers(in, p, body, orig, members, thisClassName, classes,
+                names, hierarchy, supers, tags, utfs, refs, raws, true);
         int attributeCount = u2(in, p);
         writeU2(body, attributeCount);
         p += 2;
@@ -469,8 +544,11 @@ public final class PayloadLoader {
 
     private static int copyMembers(byte[] in, int p, ByteArrayOutputStream body,
             ArrayList<String> orig, Map<String, String> members,
-            String thisClassName, ArrayList<Integer> tags, ArrayList<byte[]> utfs,
-            ArrayList<int[]> refs, ArrayList<byte[]> raws, boolean methods)
+            String thisClassName, Map<String, String> classes,
+            Map<String, String> names, Map<String, List<String>> hierarchy,
+            Map<String, List<String>> supers, ArrayList<Integer> tags,
+            ArrayList<byte[]> utfs, ArrayList<int[]> refs,
+            ArrayList<byte[]> raws, boolean methods)
             throws IOException {
         int count = u2(in, p);
         writeU2(body, count);
@@ -484,6 +562,10 @@ public final class PayloadLoader {
             String name = orig.get(nameIndex - 1);
             String desc = orig.get(descIndex - 1);
             String official = members.get(thisClassName + "|" + name + "|" + desc);
+            if (official == null && methods && !name.startsWith("<")) {
+                official = resolveMember(thisClassName, name, desc, classes,
+                        members, names, supers, hierarchy);
+            }
             if (official != null) {
                 nameIndex = appendUtf(tags, utfs, refs, raws, official);
             }
@@ -506,6 +588,118 @@ public final class PayloadLoader {
 
     private static boolean isGameOwner(String owner, Map<String, String> classes) {
         return classes.containsKey(owner) || owner.startsWith("net/minecraft/");
+    }
+
+    /**
+     * Resolves a member reference against the referenced owner and every
+     * supertype reachable from it. Payload classes must walk through their
+     * game superclass/interface chain; javac emits inherited member refs with
+     * the subclass as owner.
+     */
+    private static String resolveMember(String owner, String name, String desc,
+            Map<String, String> classes, Map<String, String> members,
+            Map<String, String> names, Map<String, List<String>> supers,
+            Map<String, List<String>> hierarchy) {
+        if (name.equals("<init>") || name.equals("<clinit>")) {
+            return null;
+        }
+        ArrayList<String> queue = new ArrayList<String>();
+        HashSet<String> seen = new HashSet<String>();
+        queue.add(owner);
+        for (int qi = 0; qi < queue.size(); qi++) {
+            String candidate = queue.get(qi);
+            if (candidate == null || !seen.add(candidate)) {
+                continue;
+            }
+            String hit = members.get(candidate + "|" + name + "|" + desc);
+            if (hit != null) {
+                return hit;
+            }
+            List<String> payloadParents = hierarchy.get(candidate);
+            if (payloadParents != null) {
+                for (int i = 0; i < payloadParents.size(); i++) {
+                    queue.add(payloadParents.get(i));
+                }
+            }
+            List<String> mappedParents = supers.get(candidate);
+            if (mappedParents != null) {
+                for (int i = 0; i < mappedParents.size(); i++) {
+                    queue.add(mappedParents.get(i));
+                }
+            }
+        }
+        if (isGameOwner(owner, classes)) {
+            return names.get(name);
+        }
+        return null;
+    }
+
+    /**
+     * Reads only the class name and its superclass/interface names from a
+     * class file, before any rewriting.
+     */
+    private static String[] readClassHeader(byte[] in) {
+        try {
+            if (in == null || in.length < 10
+                    || (in[0] & 0xFF) != 0xCA || (in[1] & 0xFF) != 0xFE) {
+                return null;
+            }
+            int cpCount = u2(in, 8);
+            String[] utf = new String[cpCount];
+            int[] classRef = new int[cpCount];
+            int p = 10;
+            int i = 1;
+            while (i < cpCount) {
+                int tag = in[p++] & 0xFF;
+                if (tag == 1) {
+                    int len = u2(in, p);
+                    p += 2;
+                    utf[i] = new String(in, p, len, "ISO-8859-1");
+                    p += len;
+                } else if (tag == 3 || tag == 4) {
+                    p += 4;
+                } else if (tag == 5 || tag == 6) {
+                    p += 8;
+                    i += 2;
+                    continue;
+                } else if (tag == 7) {
+                    classRef[i] = u2(in, p);
+                    p += 2;
+                } else if (tag == 8 || tag == 16 || tag == 19 || tag == 20) {
+                    p += 2;
+                } else if (tag == 9 || tag == 10 || tag == 11 || tag == 12
+                        || tag == 18) {
+                    p += 4;
+                } else if (tag == 15) {
+                    p += 3;
+                } else {
+                    return null;
+                }
+                i++;
+            }
+            p += 2; // access_flags
+            int thisIndex = u2(in, p);
+            int superIndex = u2(in, p + 2);
+            int interfaceCount = u2(in, p + 4);
+            p += 6;
+            String name = thisIndex > 0 && thisIndex < cpCount
+                    ? utf[classRef[thisIndex]] : null;
+            if (name == null) {
+                return null;
+            }
+            String[] result = new String[2 + interfaceCount];
+            result[0] = name;
+            result[1] = superIndex > 0 && superIndex < cpCount
+                    ? utf[classRef[superIndex]] : null;
+            for (int n = 0; n < interfaceCount; n++) {
+                int interfaceIndex = u2(in, p + n * 2);
+                result[2 + n] = interfaceIndex > 0 && interfaceIndex < cpCount
+                        ? utf[classRef[interfaceIndex]] : null;
+            }
+            return result;
+        } catch (Throwable ignored) {
+            return null;
+        }
     }
 
     private static String remapUtf(String value, Map<String, String> classes) {

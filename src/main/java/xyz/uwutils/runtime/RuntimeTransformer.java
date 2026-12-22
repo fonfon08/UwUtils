@@ -143,12 +143,23 @@ final class RuntimeTransformer {
                 transformRenderPlayer(node);
             }
         }));
-        targets.add(new Target("net/minecraft/client/gui/GuiIngame", new Rule() {
-            @Override
-            public void apply(ClassNode node) {
-                transformGuiIngame(node);
-            }
-        }));
+        if ("cmpack".equals(Mappings.namespace())) {
+            // CMPack moves scoreboard drawing into its HUD element aH.w(FF)V
+            // and has no GuiIngame.renderScoreboard(ScoreObjective, ScaledResolution).
+            targets.add(new Target("aH", new Rule() {
+                @Override
+                public void apply(ClassNode node) {
+                    transformCmpackScoreboard(node);
+                }
+            }));
+        } else {
+            targets.add(new Target("net/minecraft/client/gui/GuiIngame", new Rule() {
+                @Override
+                public void apply(ClassNode node) {
+                    transformGuiIngame(node);
+                }
+            }));
+        }
         if (RuntimeDriver.enabled()) {
             Rule driverOnly = new Rule() {
                 @Override
@@ -914,6 +925,15 @@ final class RuntimeTransformer {
     private static void transformGuiIngame(ClassNode node) {
         MethodNode scoreboard = method(node, "func_180475_a",
                 "(Lnet/minecraft/scoreboard/ScoreObjective;Lnet/minecraft/client/gui/ScaledResolution;)V");
+        hideScoreboardAtHead(scoreboard);
+    }
+
+    private static void transformCmpackScoreboard(ClassNode node) {
+        MethodNode scoreboard = method(node, "w", "(FF)V");
+        hideScoreboardAtHead(scoreboard);
+    }
+
+    private static void hideScoreboardAtHead(MethodNode scoreboard) {
         LabelNode draw = new LabelNode();
         scoreboard.instructions.insert(list(
                 invokeStatic(HOOKS, "hideScoreboard", "()Z"),
