@@ -1,0 +1,1131 @@
+[
+    {
+        "cls":  "R017",
+        "name":  "Sprint",
+        "category":  "movement",
+        "enabled":  false,
+        "noToggle":  false,
+        "hidden":  false,
+        "key":  0,
+        "lite":  true,
+        "failed":  null,
+        "settings":  [
+                         {
+                             "t":  "desc",
+                             "name":  "Command: \u0027Â§esprint [text]Â§r\u0027"
+                         },
+                         {
+                             "t":  "button",
+                             "name":  "Edit text position",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Disable backwards",
+                             "value":  true
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Display text",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Rainbow",
+                             "value":  false
+                         }
+                     ]
+    },
+    {
+        "cls":  "R454",
+        "name":  "Weather",
+        "category":  "world",
+        "enabled":  false,
+        "noToggle":  false,
+        "hidden":  false,
+        "key":  0,
+        "lite":  true,
+        "failed":  null,
+        "settings":  [
+                         {
+                             "t":  "slider",
+                             "name":  "Time",
+                             "prefix":  "",
+                             "suffix":  "",
+                             "value":  0.0,
+                             "min":  0.0,
+                             "max":  24.0,
+                             "step":  0.3,
+                             "options":  null,
+                             "labels":  {
+                                            "0.0":  "Â§eVanilla"
+                                        }
+                         },
+                         {
+                             "t":  "mode",
+                             "name":  "Lightning",
+                             "prefix":  "",
+                             "suffix":  "",
+                             "value":  0.0,
+                             "min":  0.0,
+                             "max":  6.0,
+                             "step":  1.0,
+                             "options":  [
+                                             "Disabled",
+                                             "Vanilla",
+                                             "Uncommon",
+                                             "Common",
+                                             "Frequent",
+                                             "Intense",
+                                             "Chaotic"
+                                         ],
+                             "labels":  {
+                                            "0.0":  "Â§cDisabled"
+                                        }
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Rain",
+                             "value":  false
+                         }
+                     ]
+    },
+    {
+        "cls":  "R083",
+        "name":  "AntiShuffle",
+        "category":  "render",
+        "enabled":  false,
+        "noToggle":  false,
+        "hidden":  false,
+        "key":  0,
+        "lite":  false,
+        "failed":  null,
+        "settings":  [
+                         {
+                             "t":  "desc",
+                             "name":  "Removes obfuscation (Â§khey!Â§r)."
+                         }
+                     ]
+    },
+    {
+        "cls":  "R495",
+        "name":  "Extend Camera",
+        "category":  "render",
+        "enabled":  false,
+        "noToggle":  false,
+        "hidden":  false,
+        "key":  0,
+        "lite":  false,
+        "failed":  null,
+        "settings":  [
+                         {
+                             "t":  "desc",
+                             "name":  "Extends camera in third person."
+                         },
+                         {
+                             "t":  "desc",
+                             "name":  "Vanilla is 4 blocks."
+                         },
+                         {
+                             "t":  "slider",
+                             "name":  "Distance",
+                             "prefix":  "",
+                             "suffix":  " blocks",
+                             "value":  4.0,
+                             "min":  1.0,
+                             "max":  40.0,
+                             "step":  0.5,
+                             "options":  null,
+                             "labels":  null
+                         }
+                     ]
+    },
+    {
+        "cls":  "R078",
+        "name":  "Extra Bobbing",
+        "category":  "render",
+        "enabled":  false,
+        "noToggle":  false,
+        "hidden":  false,
+        "key":  0,
+        "lite":  false,
+        "failed":  null,
+        "settings":  [
+                         {
+                             "t":  "slider",
+                             "name":  "Offset",
+                             "prefix":  "",
+                             "suffix":  "",
+                             "value":  0.1,
+                             "min":  0.1,
+                             "max":  8.0,
+                             "step":  0.1,
+                             "options":  null,
+                             "labels":  null
+                         }
+                     ]
+    },
+    {
+        "cls":  "R316",
+        "name":  "Fall View",
+        "category":  "render",
+        "enabled":  false,
+        "noToggle":  false,
+        "hidden":  false,
+        "key":  0,
+        "lite":  false,
+        "failed":  null,
+        "settings":  [
+                         {
+                             "t":  "desc",
+                             "name":  "Shows fall distance damage."
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Disable while flying",
+                             "value":  true
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Only while sneaking",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Override health format",
+                             "value":  true
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Show damage",
+                             "value":  true
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Show distance",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Show remaining health",
+                             "value":  false
+                         }
+                     ]
+    },
+    {
+        "cls":  "R323",
+        "name":  "HUD",
+        "category":  "render",
+        "enabled":  false,
+        "noToggle":  false,
+        "hidden":  false,
+        "key":  0,
+        "lite":  false,
+        "failed":  null,
+        "settings":  [
+                         {
+                             "t":  "desc",
+                             "name":  "Right click bind to hide modules."
+                         },
+                         {
+                             "t":  "mode",
+                             "name":  "Outline",
+                             "prefix":  "",
+                             "suffix":  "",
+                             "value":  2.0,
+                             "min":  0.0,
+                             "max":  5.0,
+                             "step":  1.0,
+                             "options":  [
+                                             "None",
+                                             "Full",
+                                             "Left",
+                                             "Bottom left",
+                                             "Right",
+                                             "Bottom right"
+                                         ],
+                             "labels":  {
+                                            "0.0":  "Â§cNone"
+                                        }
+                         },
+                         {
+                             "t":  "slider",
+                             "name":  "Scale",
+                             "prefix":  "",
+                             "suffix":  "x",
+                             "value":  1.0,
+                             "min":  0.5,
+                             "max":  2.0,
+                             "step":  0.02,
+                             "options":  null,
+                             "labels":  null
+                         },
+                         {
+                             "t":  "button",
+                             "name":  "Edit position",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Align right",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Alphabetical sort",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Animate",
+                             "value":  true
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Draw background",
+                             "value":  true
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Lowercase",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Remove closet modules",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Remove render modules",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Remove scripts",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Show module info",
+                             "value":  true
+                         }
+                     ]
+    },
+    {
+        "cls":  "R573",
+        "name":  "NoCameraClip",
+        "category":  "render",
+        "enabled":  false,
+        "noToggle":  false,
+        "hidden":  false,
+        "key":  0,
+        "lite":  false,
+        "failed":  null,
+        "settings":  [
+                         {
+                             "t":  "desc",
+                             "name":  "Allows camera through blocks."
+                         }
+                     ]
+    },
+    {
+        "cls":  "R494",
+        "name":  "NoHurtCam",
+        "category":  "render",
+        "enabled":  false,
+        "noToggle":  false,
+        "hidden":  false,
+        "key":  0,
+        "lite":  false,
+        "failed":  null,
+        "settings":  [
+                         {
+                             "t":  "desc",
+                             "name":  "Vanilla is 14x multiplier."
+                         },
+                         {
+                             "t":  "slider",
+                             "name":  "Multiplier",
+                             "prefix":  "",
+                             "suffix":  "x",
+                             "value":  14.0,
+                             "min":  -40.0,
+                             "max":  40.0,
+                             "step":  1.0,
+                             "options":  null,
+                             "labels":  null
+                         }
+                     ]
+    },
+    {
+        "cls":  "R343",
+        "name":  "AntiCheat",
+        "category":  "other",
+        "enabled":  false,
+        "noToggle":  false,
+        "hidden":  false,
+        "key":  0,
+        "lite":  true,
+        "failed":  null,
+        "settings":  [
+                         {
+                             "t":  "desc",
+                             "name":  "Detects other cheaters."
+                         },
+                         {
+                             "t":  "slider",
+                             "name":  "Flag interval",
+                             "prefix":  "",
+                             "suffix":  " seconds",
+                             "value":  5.0,
+                             "min":  0.0,
+                             "max":  30.0,
+                             "step":  1.0,
+                             "options":  null,
+                             "labels":  {
+                                            "1.0":  "Â§b1 second"
+                                        }
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Add cheaters as enemy",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Auto report",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Disable outside minigames",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Hide chat alerts",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Ignore teammates",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Send party chat",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Should ping",
+                             "value":  false
+                         },
+                         {
+                             "t":  "desc",
+                             "name":  "Detected cheats"
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "AutoBlock",
+                             "value":  true
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Legit Scaffold",
+                             "value":  true
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "NoSlow",
+                             "value":  true
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Nuker",
+                             "value":  true
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Scaffold",
+                             "value":  true
+                         },
+                         {
+                             "t":  "desc",
+                             "name":  "Experimental"
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "AimAssist",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "AutoClicker",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Blink",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "FastMine",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "NoFall",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Protocol",
+                             "value":  false
+                         }
+                     ]
+    },
+    {
+        "cls":  "R208",
+        "name":  "Hit Particles",
+        "category":  "other",
+        "enabled":  false,
+        "noToggle":  false,
+        "hidden":  false,
+        "key":  0,
+        "lite":  false,
+        "failed":  null,
+        "settings":  [
+                         {
+                             "t":  "slider",
+                             "name":  "Intensity",
+                             "prefix":  "",
+                             "suffix":  "x",
+                             "value":  1.0,
+                             "min":  1.0,
+                             "max":  50.0,
+                             "step":  1.0,
+                             "options":  null,
+                             "labels":  null
+                         },
+                         {
+                             "t":  "mode",
+                             "name":  "Primary",
+                             "prefix":  "",
+                             "suffix":  "",
+                             "value":  4.0,
+                             "min":  0.0,
+                             "max":  7.0,
+                             "step":  1.0,
+                             "options":  [
+                                             "Criticals",
+                                             "Cute",
+                                             "Enchantment Table",
+                                             "Redstone",
+                                             "Sharpness",
+                                             "Smoke",
+                                             "Smoke Large",
+                                             "Sparks"
+                                         ],
+                             "labels":  null
+                         },
+                         {
+                             "t":  "mode",
+                             "name":  "Secondary",
+                             "prefix":  "",
+                             "suffix":  "",
+                             "value":  0.0,
+                             "min":  0.0,
+                             "max":  8.0,
+                             "step":  1.0,
+                             "options":  [
+                                             "Disabled",
+                                             "Criticals",
+                                             "Cute",
+                                             "Enchantment Table",
+                                             "Redstone",
+                                             "Sharpness",
+                                             "Smoke",
+                                             "Smoke Large",
+                                             "Sparks"
+                                         ],
+                             "labels":  {
+                                            "0.0":  "Â§cDisabled"
+                                        }
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Disable reach hits",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Players only",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Weapon only",
+                             "value":  false
+                         }
+                     ]
+    },
+    {
+        "cls":  "R514",
+        "name":  "Latency Alerts",
+        "category":  "other",
+        "enabled":  false,
+        "noToggle":  false,
+        "hidden":  false,
+        "key":  0,
+        "lite":  false,
+        "failed":  null,
+        "settings":  [
+                         {
+                             "t":  "desc",
+                             "name":  "Detects packet loss."
+                         },
+                         {
+                             "t":  "slider",
+                             "name":  "Alert interval",
+                             "prefix":  "",
+                             "suffix":  " seconds",
+                             "value":  3.0,
+                             "min":  0.0,
+                             "max":  5.0,
+                             "step":  0.1,
+                             "options":  null,
+                             "labels":  null
+                         },
+                         {
+                             "t":  "slider",
+                             "name":  "High latency",
+                             "prefix":  "",
+                             "suffix":  " seconds",
+                             "value":  1.0,
+                             "min":  0.1,
+                             "max":  5.0,
+                             "step":  0.1,
+                             "options":  null,
+                             "labels":  null
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Ignore limbo",
+                             "value":  true
+                         }
+                     ]
+    },
+    {
+        "cls":  "R158",
+        "name":  "Command Line",
+        "category":  "client",
+        "enabled":  false,
+        "noToggle":  false,
+        "hidden":  false,
+        "key":  0,
+        "lite":  false,
+        "failed":  null,
+        "settings":  [
+                         {
+                             "t":  "toggle",
+                             "name":  "Animate",
+                             "value":  true
+                         }
+                     ]
+    },
+    {
+        "cls":  "R151",
+        "name":  "Chat Commands",
+        "category":  "client",
+        "enabled":  false,
+        "noToggle":  false,
+        "hidden":  false,
+        "key":  0,
+        "lite":  true,
+        "failed":  null,
+        "settings":  [
+                         {
+                             "t":  "desc",
+                             "name":  "Use Â§e.helpÂ§r for help."
+                         },
+                         {
+                             "t":  "mode",
+                             "name":  "Prefix",
+                             "prefix":  "",
+                             "suffix":  "",
+                             "value":  0.0,
+                             "min":  0.0,
+                             "max":  2.0,
+                             "step":  1.0,
+                             "options":  [
+                                             "Period",
+                                             "Comma",
+                                             "Semicolon"
+                                         ],
+                             "labels":  null
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Lowercase",
+                             "value":  false
+                         }
+                     ]
+    },
+    {
+        "cls":  "R519",
+        "name":  "Gui",
+        "category":  "client",
+        "enabled":  false,
+        "noToggle":  false,
+        "hidden":  false,
+        "key":  54,
+        "lite":  true,
+        "failed":  null,
+        "settings":  [
+                         {
+                             "t":  "mode",
+                             "name":  "Scale",
+                             "prefix":  "",
+                             "suffix":  "",
+                             "value":  1.0,
+                             "min":  0.0,
+                             "max":  2.0,
+                             "step":  1.0,
+                             "options":  [
+                                             "Small",
+                                             "Normal",
+                                             "Large"
+                                         ],
+                             "labels":  null
+                         },
+                         {
+                             "t":  "slider",
+                             "name":  "Background blur",
+                             "prefix":  "",
+                             "suffix":  "%",
+                             "value":  30.0,
+                             "min":  0.0,
+                             "max":  100.0,
+                             "step":  5.0,
+                             "options":  null,
+                             "labels":  null
+                         },
+                         {
+                             "t":  "slider",
+                             "name":  "Scroll speed",
+                             "prefix":  "",
+                             "suffix":  "",
+                             "value":  35.0,
+                             "min":  10.0,
+                             "max":  90.0,
+                             "step":  1.0,
+                             "options":  null,
+                             "labels":  null
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Allow movement",
+                             "value":  true
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Allow rotating",
+                             "value":  true
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Dark background",
+                             "value":  true
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Hide player model",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Hide watermark",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Lite mode",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Rainbow outlines",
+                             "value":  true
+                         },
+                         {
+                             "t":  "button",
+                             "name":  "Reset positions",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Save category positions",
+                             "value":  false
+                         }
+                     ]
+    },
+    {
+        "cls":  "R247",
+        "name":  "Settings",
+        "category":  "client",
+        "enabled":  false,
+        "noToggle":  true,
+        "hidden":  false,
+        "key":  0,
+        "lite":  true,
+        "failed":  null,
+        "settings":  [
+                         {
+                             "t":  "desc",
+                             "name":  "General"
+                         },
+                         {
+                             "t":  "mode",
+                             "name":  "Custom cape",
+                             "prefix":  "",
+                             "suffix":  "",
+                             "value":  1.0,
+                             "min":  0.0,
+                             "max":  1.0,
+                             "step":  1.0,
+                             "options":  [
+                                             "None",
+                                             "Purple"
+                                         ],
+                             "labels":  {
+                                            "0.0":  "Â§cNone"
+                                        }
+                         },
+                         {
+                             "t":  "slider",
+                             "name":  "Hittable hurt time",
+                             "prefix":  "",
+                             "suffix":  "",
+                             "value":  3.0,
+                             "min":  0.0,
+                             "max":  8.0,
+                             "step":  1.0,
+                             "options":  null,
+                             "labels":  null
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Add brackets to distance",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Hide first person self ESP",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Middle click friends",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Set chat as inventory",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Show health as hearts",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Show heart symbol",
+                             "value":  false
+                         },
+                         {
+                             "t":  "desc",
+                             "name":  "Extra weapons"
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Axe",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Enchanted",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Fist",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Hoe",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Rod",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Shovel",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Stick",
+                             "value":  false
+                         },
+                         {
+                             "t":  "desc",
+                             "name":  "Info HUD"
+                         },
+                         {
+                             "t":  "mode",
+                             "name":  "Background",
+                             "prefix":  "",
+                             "suffix":  "",
+                             "value":  2.0,
+                             "min":  0.0,
+                             "max":  2.0,
+                             "step":  1.0,
+                             "options":  [
+                                             "None",
+                                             "Rect",
+                                             "Round"
+                                         ],
+                             "labels":  {
+                                            "0.0":  "Â§cNone"
+                                        }
+                         },
+                         {
+                             "t":  "button",
+                             "name":  "Edit position",
+                             "value":  false
+                         },
+                         {
+                             "t":  "desc",
+                             "name":  "Rotations"
+                         },
+                         {
+                             "t":  "slider",
+                             "name":  "Aim closest point",
+                             "prefix":  "",
+                             "suffix":  "%",
+                             "value":  90.0,
+                             "min":  0.0,
+                             "max":  100.0,
+                             "step":  2.0,
+                             "options":  null,
+                             "labels":  null
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Rotate body",
+                             "value":  true
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Full body",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Movement fix",
+                             "value":  true
+                         },
+                         {
+                             "t":  "slider",
+                             "name":  "Jitter yaw",
+                             "prefix":  "",
+                             "suffix":  "",
+                             "value":  3.0,
+                             "min":  0.0,
+                             "max":  50.0,
+                             "step":  1.0,
+                             "options":  null,
+                             "labels":  null
+                         },
+                         {
+                             "t":  "desc",
+                             "name":  "Profiles"
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Disable modules on load",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Send message on enable",
+                             "value":  true
+                         },
+                         {
+                             "t":  "desc",
+                             "name":  "Theme colors"
+                         },
+                         {
+                             "t":  "slider",
+                             "name":  "Offset",
+                             "prefix":  "",
+                             "suffix":  "",
+                             "value":  0.5,
+                             "min":  -4.0,
+                             "max":  4.0,
+                             "step":  0.1,
+                             "options":  null,
+                             "labels":  null
+                         },
+                         {
+                             "t":  "slider",
+                             "name":  "Time multiplier",
+                             "prefix":  "",
+                             "suffix":  "",
+                             "value":  0.5,
+                             "min":  0.1,
+                             "max":  4.0,
+                             "step":  0.1,
+                             "options":  null,
+                             "labels":  null
+                         }
+                     ]
+    },
+    {
+        "cls":  "R258",
+        "name":  "Manager",
+        "category":  "profiles",
+        "enabled":  false,
+        "noToggle":  true,
+        "hidden":  false,
+        "key":  0,
+        "lite":  true,
+        "failed":  null,
+        "settings":  [
+                         {
+                             "t":  "button",
+                             "name":  "Create profile",
+                             "value":  false
+                         },
+                         {
+                             "t":  "button",
+                             "name":  "Load profiles",
+                             "value":  false
+                         },
+                         {
+                             "t":  "button",
+                             "name":  "Open folder",
+                             "value":  false
+                         },
+                         {
+                             "t":  "button",
+                             "name":  "Remove default profile",
+                             "value":  false
+                         }
+                     ]
+    },
+    {
+        "cls":  "R505",
+        "name":  "Stats Overlay",
+        "category":  "render",
+        "enabled":  false,
+        "noToggle":  false,
+        "hidden":  false,
+        "key":  0,
+        "lite":  true,
+        "failed":  null,
+        "settings":  [
+                         {
+                             "t":  "desc",
+                             "name":  "MUSH stats for players seen in chat. Ported from KC-Overlay."
+                         },
+                         {
+                             "t":  "mode",
+                             "name":  "Stats type",
+                             "prefix":  "",
+                             "suffix":  "",
+                             "value":  0.0,
+                             "min":  0.0,
+                             "max":  11.0,
+                             "step":  1.0,
+                             "options":  [
+                                             "Bedwars Geral",
+                                             "Bedwars Solo",
+                                             "Bedwars Duplas",
+                                             "Bedwars Trios",
+                                             "Bedwars Quartetos",
+                                             "Bedwars 1v1",
+                                             "Bedwars 2v2",
+                                             "The Bridge",
+                                             "Fireball Fight",
+                                             "Bed Fight",
+                                             "UHC",
+                                             "Skywars"
+                                         ],
+                             "labels":  null
+                         },
+                         {
+                             "t":  "button",
+                             "name":  "Edit position",
+                             "value":  false
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Show WS",
+                             "value":  true
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Show WLR",
+                             "value":  true
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Show FKDR",
+                             "value":  true
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Show KDR",
+                             "value":  true
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Show wins",
+                             "value":  true
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Show losses",
+                             "value":  true
+                         },
+                         {
+                             "t":  "toggle",
+                             "name":  "Show bans",
+                             "value":  false
+                         }
+                     ]
+    },
+    {
+        "cls":  "R900",
+        "name":  "Scoreboard",
+        "category":  "render",
+        "enabled":  false,
+        "noToggle":  false,
+        "hidden":  false,
+        "key":  0,
+        "lite":  true,
+        "failed":  null,
+        "settings":  [
+
+                     ]
+    }
+]

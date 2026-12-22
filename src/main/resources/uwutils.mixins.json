@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "package": "xyz.uwutils.mixin",
+  "refmap": "uwutils.refmap.json",
+  "minVersion": "0.6",
+  "compatibilityLevel": "JAVA_8",
+  "client": [
+    "IEntityPlayerSP",
+    "IMinecraft",
+    "IPlayerControllerMP",
+    "MixinNetworkManager",
+    "MixinEntityPlayerSP",
+    "MixinRendererLivingEntity",
+    "MixinEntityRenderer",
+    "MixinFontRenderer",
+    "MixinGuiIngame",
+    "MixinMovementInputFromOptions",
+    "MixinEntityLivingBase",
+    "MixinEntity",
+    "MixinEntityPlayer",
+    "MixinMinecraft",
+    "MixinItemRenderer",
+    "MixinRenderPlayer"
+  ]
+}

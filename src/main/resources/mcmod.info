@@ -1,0 +1,8 @@
+[{
+  "modid": "uwutils",
+  "name": "UwUtils",
+  "description": "UwUtils - a clean 1.8.9 utility mod made by fonfon.",
+  "version": "${version}",
+  "mcversion": "1.8.9",
+  "authorList": ["fonfon"]
+}]
