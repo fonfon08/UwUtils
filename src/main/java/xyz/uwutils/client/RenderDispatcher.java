@@ -125,6 +125,18 @@ public final class RenderDispatcher {
                         && xyz.uwutils.module.render.StatsOverlayModule.instance.isEnabled()) {
                     xyz.uwutils.module.render.StatsOverlayModule.render();
                 }
+                if (xyz.uwutils.module.render.TargetHudModule.instance != null
+                        && xyz.uwutils.module.render.TargetHudModule.instance.isEnabled()) {
+                    xyz.uwutils.module.render.TargetHudModule.renderHud();
+                }
+                if (xyz.uwutils.module.render.SpotifyModule.instance != null
+                        && xyz.uwutils.module.render.SpotifyModule.instance.isEnabled()) {
+                    xyz.uwutils.module.render.SpotifyModule.renderHud();
+                }
+                if (xyz.uwutils.module.render.ArmorStatusModule.instance != null
+                        && xyz.uwutils.module.render.ArmorStatusModule.instance.isEnabled()) {
+                    xyz.uwutils.module.render.ArmorStatusModule.renderHud();
+                }
                 if (Console.bps) {
                     mc.fontRendererObj.drawString(bps(mc.thePlayer, 2) + "bps", 20.0f, 20.0f, -1, true);
                 }

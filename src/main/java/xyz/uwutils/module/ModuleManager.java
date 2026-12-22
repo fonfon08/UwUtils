@@ -147,6 +147,9 @@ public final class ModuleManager {
             case "Scoreboard": return new xyz.uwutils.module.render.ScoreboardModule(key);
             case "Tracers": return new xyz.uwutils.module.render.TracersModule(key);
             case "Trajectories": return new xyz.uwutils.module.render.TrajectoriesModule(key);
+    case "Spotify": return new xyz.uwutils.module.render.SpotifyModule(key);
+    case "Trails": return new xyz.uwutils.module.render.TrailsModule(key);
+    case "Armor Status": return new xyz.uwutils.module.render.ArmorStatusModule(key);
             case "Xray": return new xyz.uwutils.module.render.XrayModule(key);
             case "Weather": return new xyz.uwutils.module.world.WeatherModule(key);
             case "Sprint": return new xyz.uwutils.module.movement.SprintModule(key);
@@ -215,6 +218,7 @@ public final class ModuleManager {
             case "BedAura": return new xyz.uwutils.module.player.BedAuraModule(key);
             case "Freecam": return new xyz.uwutils.module.player.FreecamModule(key);
             case "InvManager": return new xyz.uwutils.module.player.InvManagerModule(key);
+            case "Hotbar Organizer": return new xyz.uwutils.module.player.HotbarOrganizerModule(key);
             case "Backtrack": return new xyz.uwutils.module.network.BacktrackModule(key);
             case "Freeze": return new xyz.uwutils.module.network.FreezeModule(key);
             case "Lag Range": return new xyz.uwutils.module.network.LagRangeModule(key);

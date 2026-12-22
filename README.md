@@ -17,7 +17,8 @@ No login. No key system. Inject and play.
 
 - **ClickGUI** — `RSHIFT`. One square panel, category rail on the left, search, inline accordion settings, `made by fonfon` in the intro.
 - **AntiCheat** — legit detection module that flags suspicious players (reach, velocity, killaura, aim snap, timer, fastplace, autoclicker).
-- **Overlays** — HUD, Stats Overlay, Scoreboard, Watermark, Keystrokes, Target HUD, module notifications.
+- **Overlays** — HUD, Stats Overlay, Scoreboard, Watermark, Keystrokes, Target HUD, Armor Status, Spotify HUD with synced lyrics, Damage Tags, Trails.
+- **Utilities** — Hotbar Organizer: per-slot item/category rules that keep your hotbar sorted. Target HUD follows who you aim at, hit or who hit you. Spotify HUD reads the Windows media session and highlights the current LRCLIB lyric line. Trails draws fading ribbons behind players.
 - **Injection** — `UwUtilsInjector.exe` is a single native binary with a centered TUI: process list, client badge (`FORGE`, `LUNAR`, `CMPACK`, `ONECLIENT`), one key to inject.
 - **No client lock-in** — one jar, works across stock Forge 1.8.9 and the popular 1.8.9 clients.
 
@@ -27,7 +28,8 @@ No login. No key system. Inject and play.
 |---|---|
 | Movement | Sprint |
 | World | Weather |
-| Render | HUD, Scoreboard, Stats Overlay, AntiShuffle, Extend Camera, Extra Bobbing, Fall View, NoCameraClip, NoHurtCam |
+| Player | Hotbar Organizer |
+| Render | HUD, Scoreboard, Stats Overlay, Damage Tags, TargetHUD, Spotify, Trails, Armor Status, AntiShuffle, Extend Camera, Extra Bobbing, Fall View, NoCameraClip, NoHurtCam |
 | Other | AntiCheat, Hit Particles, Latency Alerts |
 | Client | Command Line, Chat Commands, Gui, Settings |
 | Profiles | Manager |

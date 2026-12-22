@@ -1,22 +1,32 @@
 package xyz.uwutils.module.render;
 
+import xyz.uwutils.client.BotCheck;
 import xyz.uwutils.gui.TargetHudEditor;
 import xyz.uwutils.module.Category;
 import xyz.uwutils.module.Module;
 import xyz.uwutils.module.ModuleManager;
 import xyz.uwutils.module.setting.ButtonSetting;
 import xyz.uwutils.module.setting.SliderSetting;
-import xyz.uwutils.util.Blur;
-import xyz.uwutils.util.EspShaders;
-import xyz.uwutils.util.GlowShader;
+import xyz.uwutils.util.Animation;
+import xyz.uwutils.util.Render3D;
 import xyz.uwutils.util.RenderUtils;
 import xyz.uwutils.util.Strings;
 import xyz.uwutils.util.Theme;
 import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraftforge.client.event.RenderWorldLastEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.lwjgl.opengl.GL11;
 
 import java.awt.Color;
 
+/**
+ * Target HUD: follows the player you are aiming at, the player you last hit or
+ * the player who last hit you. No combat module required.
+ */
 public class TargetHudModule extends Module {
     public enum Mode {
         Disabled, Modern, Legacy;
@@ -25,7 +35,7 @@ public class TargetHudModule extends Module {
             render(null, s, d);
         }
 
-        public void render(xyz.uwutils.util.Animation fade, String s, double d) {
+        public void render(Animation fade, String s, double d) {
             if (this == Legacy) {
                 legacy(fade, s, d);
             } else {
@@ -35,7 +45,13 @@ public class TargetHudModule extends Module {
     }
 
     private static final int TEXT = new Color(220, 220, 220, 255).getRGB();
+    private static final long HUD_HOLD = 250L;
+    private static final long HUD_FADE = 400L;
+    private static final long ATTACK_HOLD = 5000L;
+    private static final long HURT_HOLD = 5000L;
+    private static final double MAX_TARGET_DISTANCE = 16.0;
 
+    public static TargetHudModule instance;
     public static SliderSetting modeSetting;
     public static ButtonSetting editPosition, renderEsp, showDifference, showHealth, showWinLoss, traditionalHealthColor;
     public static Mode mode = Mode.Modern;
@@ -45,8 +61,21 @@ public class TargetHudModule extends Module {
     private static double from = -1.0;
     private static long changedAt = -1L;
 
+    /** Entity currently shown by the HUD; null when nothing is targeted. */
+    public static EntityLivingBase currentTarget;
+    private static EntityLivingBase lastAttacked;
+    private static long lastAttackedAt;
+    private static EntityLivingBase lastAttacker;
+    private static long lastAttackerAt;
+    private static long hudSince = -1L;
+    private static Animation hudFade;
+    private static String hudName = "";
+    private static float hudHealth;
+    private static double hudRatio;
+
     public TargetHudModule(int key) {
         super("TargetHUD", Category.render, key);
+        instance = this;
     }
 
     public void link() {
@@ -68,13 +97,127 @@ public class TargetHudModule extends Module {
 
     @Override
     public void guiUpdate() {
-        mode = Mode.values()[(int) modeSetting.getInput()];
+        if (modeSetting != null) {
+            Mode[] modes = Mode.values();
+            int index = Math.max(0, Math.min(modes.length - 1, (int) modeSetting.getInput()));
+            mode = modes[index];
+        }
     }
 
     @Override
     public void onDisable() {
         changedAt = -1L;
         from = target = (double) -1L;
+        currentTarget = null;
+        lastAttacked = null;
+        lastAttacker = null;
+        hudSince = -1L;
+        hudFade = null;
+        hudName = "";
+        hudHealth = 0.0f;
+        hudRatio = 0.0;
+    }
+
+    /** Records the player we just hit so the HUD follows the fight. */
+    @SubscribeEvent
+    public void onAttack(AttackEntityEvent e) {
+        if (e.entity != mc.thePlayer || !(e.target instanceof EntityLivingBase)) {
+            return;
+        }
+        EntityLivingBase victim = (EntityLivingBase) e.target;
+        if (victim == mc.thePlayer || !victim.isEntityAlive()) {
+            return;
+        }
+        lastAttacked = victim;
+        lastAttackedAt = System.currentTimeMillis();
+    }
+
+    /** Records whoever hit us so the HUD shows their health while trading. */
+    @SubscribeEvent
+    public void onHurt(LivingHurtEvent e) {
+        if (e.entity != mc.thePlayer || e.source == null) {
+            return;
+        }
+        net.minecraft.entity.Entity source = e.source.getEntity();
+        if (source instanceof EntityLivingBase && source != mc.thePlayer && source.isEntityAlive()) {
+            lastAttacker = (EntityLivingBase) source;
+            lastAttackerAt = System.currentTimeMillis();
+        }
+    }
+
+    private static boolean valid(EntityLivingBase e) {
+        return e != null && e != mc.thePlayer && e.isEntityAlive() && e.worldObj == mc.theWorld
+                && e.getDistanceToEntity(mc.thePlayer) <= MAX_TARGET_DISTANCE;
+    }
+
+    private static EntityLivingBase pickTarget() {
+        if (mc.thePlayer == null || mc.theWorld == null) {
+            return null;
+        }
+        if (mc.objectMouseOver != null && mc.objectMouseOver.entityHit instanceof EntityLivingBase) {
+            EntityLivingBase aimed = (EntityLivingBase) mc.objectMouseOver.entityHit;
+            if (valid(aimed)) {
+                return aimed;
+            }
+        }
+        long now = System.currentTimeMillis();
+        if (lastAttacked != null) {
+            if (valid(lastAttacked) && now - lastAttackedAt <= ATTACK_HOLD) {
+                return lastAttacked;
+            }
+            if (now - lastAttackedAt > ATTACK_HOLD || !lastAttacked.isEntityAlive()) {
+                lastAttacked = null;
+            }
+        }
+        if (lastAttacker != null) {
+            if (valid(lastAttacker) && now - lastAttackerAt <= HURT_HOLD) {
+                return lastAttacker;
+            }
+            if (now - lastAttackerAt > HURT_HOLD || !lastAttacker.isEntityAlive()) {
+                lastAttacker = null;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public void onUpdate() {
+        if (mc.thePlayer == null || mc.theWorld == null || mode == Mode.Disabled) {
+            return;
+        }
+        EntityLivingBase found = pickTarget();
+        if (found == null) {
+            currentTarget = null;
+            return;
+        }
+        currentTarget = found;
+        hudName = found.getDisplayName().getUnformattedText();
+        hudHealth = found.getHealth() + found.getAbsorptionAmount();
+        double max = Math.max(1.0, (double) found.getMaxHealth());
+        hudRatio = Math.max(0.0, Math.min(1.0, (double) hudHealth / max));
+        hudSince = System.currentTimeMillis();
+        hudFade = null;
+    }
+
+    /**
+     * Draws the HUD on the render tick. Called by RenderDispatcher while in
+     * world; holds the last target briefly, then fades the overlay out.
+     */
+    public static void renderHud() {
+        if (mode == Mode.Disabled || hudSince == -1L || mc.thePlayer == null) {
+            return;
+        }
+        long age = System.currentTimeMillis() - hudSince;
+        if (age < 0L || age >= HUD_HOLD + HUD_FADE) {
+            hudFade = null;
+            hudSince = -1L;
+            return;
+        }
+        if (age >= HUD_HOLD && hudFade == null) {
+            hudFade = new Animation(HUD_FADE);
+            hudFade.start();
+        }
+        render(hudFade, hudName, hudHealth, hudRatio);
     }
 
     public static String text(String name, float health, double ratio) {
@@ -82,7 +225,7 @@ public class TargetHudModule extends Module {
         if (showHealth.isToggled()) {
             sb.append(' ').append(Strings.health(ratio, health));
         }
-        float own = Strings.health((net.minecraft.entity.EntityLivingBase) mc.thePlayer);
+        float own = Strings.health((EntityLivingBase) mc.thePlayer);
         if (showDifference.isToggled()) {
             sb.append(' ').append(Strings.healthDifference(own - health, !showHealth.isToggled()));
         }
@@ -100,19 +243,19 @@ public class TargetHudModule extends Module {
         return s;
     }
 
-    public static void render(xyz.uwutils.util.Animation fade, String name, float health, double ratio) {
+    public static void render(Animation fade, String name, float health, double ratio) {
         mode.render(fade, text(name, health, ratio), ratio);
     }
 
-    public static void legacy(xyz.uwutils.util.Animation fade, String s, double d) {
+    public static void legacy(Animation fade, String s, double d) {
         drawSquare(fade, s, d, false);
     }
 
-    public static void modern(xyz.uwutils.util.Animation fade, String s, double d) {
+    public static void modern(Animation fade, String s, double d) {
         drawSquare(fade, s, d, true);
     }
 
-    private static void drawSquare(xyz.uwutils.util.Animation fade, String s, double d, boolean smooth) {
+    private static void drawSquare(Animation fade, String s, double d, boolean smooth) {
         int w = mc.fontRendererObj.getStringWidth(s) + 8;
         int x = RenderUtils.scaledWidth / 2 - w / 2 + offsetX;
         int y = RenderUtils.scaledHeight / 2 + offsetY;
@@ -181,14 +324,18 @@ public class TargetHudModule extends Module {
         RenderUtils.rect((float) bx1, (float) (by + 3), x2, (float) (by + 5), RenderUtils.withAlpha(0x000000, 90));
     }
 
-    @net.minecraftforge.fml.common.eventhandler.SubscribeEvent
-    public void onRenderWorld(net.minecraftforge.client.event.RenderWorldLastEvent e) {
-        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getMinecraft();
-        if (!renderEsp.isToggled() || mc.thePlayer == null || mc.theWorld == null || xyz.uwutils.module.network.BacktrackModule.ghost != null) {
+    @SubscribeEvent
+    public void onRenderWorld(RenderWorldLastEvent e) {
+        if (!renderEsp.isToggled() || mc.thePlayer == null || mc.theWorld == null) {
             return;
         }
-        if (xyz.uwutils.module.combat.KillAuraModule.target != null) {
-            xyz.uwutils.util.Render3D.entityBox(xyz.uwutils.module.combat.KillAuraModule.target.entity, 2, Theme.getRGB(0.0), e.partialTicks);
+        EntityLivingBase t = currentTarget;
+        if (t == null || !t.isEntityAlive() || t.worldObj != mc.theWorld || BotCheck.isBot(t)) {
+            return;
         }
+        if (t instanceof EntityPlayer && t == mc.thePlayer) {
+            return;
+        }
+        Render3D.entityBox(t, 2, Theme.getRGB(0.0), e.partialTicks);
     }
 }

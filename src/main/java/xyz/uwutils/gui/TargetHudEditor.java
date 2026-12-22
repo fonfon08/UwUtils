@@ -74,8 +74,13 @@ public class TargetHudEditor extends HudEditor {
 
     @Override
     public void updateScreen() {
-        EntityLivingBase e = xyz.uwutils.module.combat.KillAuraModule.hasTarget() && xyz.uwutils.module.combat.KillAuraModule.target.living
-                ? (EntityLivingBase) xyz.uwutils.module.combat.KillAuraModule.target.entity : this.mc.thePlayer;
+        EntityLivingBase e = TargetHudModule.currentTarget;
+        if (e == null || !e.isEntityAlive() || this.mc.thePlayer == null) {
+            e = this.mc.thePlayer;
+        }
+        if (e == null) {
+            return;
+        }
         this.ratio = Math.min(e.getHealth() / e.getMaxHealth(), 1.0f);
         this.text = TargetHudModule.text(e.getDisplayName().getUnformattedText(), e.getHealth(), this.ratio);
         super.updateScreen();
