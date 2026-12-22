@@ -31,7 +31,6 @@ public class SettingsModule extends Module {
     public static ButtonSetting movementFix, rotateBody, fullBody;
     public static ButtonSetting disableModulesOnLoad;
     public static SliderSetting jitterYaw, aimClosestPoint, hittableHurtTime;
-    public static ButtonSetting hideFirstPersonSelfEsp;
     public static ButtonSetting weaponAxe, weaponEnchanted, weaponFist, weaponHoe, weaponRod, weaponShovel, weaponStick;
 
     public SettingsModule(int key) {
@@ -56,7 +55,6 @@ public class SettingsModule extends Module {
         jitterYaw = (SliderSetting) ModuleManager.setting(this, "Jitter yaw");
         aimClosestPoint = (SliderSetting) ModuleManager.setting(this, "Aim closest point");
         hittableHurtTime = (SliderSetting) ModuleManager.setting(this, "Hittable hurt time");
-        hideFirstPersonSelfEsp = (ButtonSetting) ModuleManager.setting(this, "Hide first person self ESP");
         weaponAxe = (ButtonSetting) ModuleManager.setting(this, "Axe");
         weaponEnchanted = (ButtonSetting) ModuleManager.setting(this, "Enchanted");
         weaponFist = (ButtonSetting) ModuleManager.setting(this, "Fist");

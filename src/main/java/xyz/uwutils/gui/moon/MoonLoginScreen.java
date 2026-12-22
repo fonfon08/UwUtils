@@ -294,12 +294,8 @@ public final class MoonLoginScreen extends GuiScreen {
             return;
         }
         if (keyCode == Keyboard.KEY_ESCAPE) {
-            Minecraft mc = Minecraft.getMinecraft();
-            if (mc.thePlayer == null || mc.theWorld == null) {
-                mc.displayGuiScreen(new xyz.uwutils.gui.UwUtilsMainMenu());
-            } else {
-                mc.displayGuiScreen(null);
-            }
+            // null resolves to the vanilla GuiMainMenu at the main menu, or resumes the game in world.
+            Minecraft.getMinecraft().displayGuiScreen(null);
             return;
         }
         if (keyCode == Keyboard.KEY_TAB) {

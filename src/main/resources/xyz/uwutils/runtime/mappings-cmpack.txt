@@ -107242,3 +107242,4 @@ S net/minecraft/world/storage/SaveFormatOld net/minecraft/world/storage/ISaveFor
 S net/minecraft/world/storage/SaveHandler net/minecraft/world/storage/IPlayerFileData
 S net/minecraft/world/storage/SaveHandler net/minecraft/world/storage/ISaveHandler
 S net/minecraft/world/storage/SaveHandlerMP net/minecraft/world/storage/ISaveHandler
+M net/minecraft/client/settings/GameSettings field_74335_Z I aJw aJw

@@ -228,9 +228,6 @@ public class LagRangeModule extends Module {
         if (ghost == null || BlinkModule.ghost != null || !Chat.inWorld()) {
             return;
         }
-        if (SettingsModule.hideFirstPersonSelfEsp.isToggled() && mc.gameSettings.thirdPersonView == 0) {
-            return;
-        }
         if (caughtUp && !PlayerUtils.isMoving()) {
             return;
         }

@@ -81,6 +81,75 @@ final class Mappings {
     /** Direct supertypes (named classes) for inherited member lookups. */
     private final Map<String, List<String>> supers =
             new HashMap<String, List<String>>();
+    /** "namedOwner|srgName" -> runtime names, for reflection name expansion. */
+    private final Map<String, List<String>> ownerNames =
+            new HashMap<String, List<String>>();
+
+    private static void recordOwnerName(Map<String, List<String>> index,
+                                        String owner, String srgName,
+                                        String runtimeName) {
+        String key = owner + '|' + srgName;
+        List<String> names = index.get(key);
+        if (names == null) {
+            names = new ArrayList<String>();
+            index.put(key, names);
+        }
+        if (!names.contains(runtimeName)) {
+            names.add(runtimeName);
+        }
+    }
+
+    /**
+     * Expand reflection candidate names (SRG/MCP) with the active runtime
+     * names of every class in the owner's hierarchy. Used by reflected field
+     * and method lookups; identity on an SRG runtime.
+     */
+    static String[] expandNames(Class<?> owner, String... names) {
+        Mappings table = get();
+        if (table == null || !remapped() || owner == null || names == null) {
+            return names;
+        }
+        ArrayList<String> out = new ArrayList<String>();
+        HashSet<String> seen = new HashSet<String>();
+        ArrayList<Class<?>> queue = new ArrayList<Class<?>>();
+        HashSet<Class<?>> visited = new HashSet<Class<?>>();
+        queue.add(owner);
+        for (int qi = 0; qi < queue.size(); qi++) {
+            Class<?> type = queue.get(qi);
+            if (type == null || type == Object.class || !visited.add(type)) {
+                continue;
+            }
+            if (type.getSuperclass() != null) {
+                queue.add(type.getSuperclass());
+            }
+            Class<?>[] interfaces = type.getInterfaces();
+            for (int i = 0; i < interfaces.length; i++) {
+                queue.add(interfaces[i]);
+            }
+            String named = table.clsRev.get(type.getName().replace('.', '/'));
+            if (named == null) {
+                continue;
+            }
+            for (String name : names) {
+                List<String> mapped = table.ownerNames.get(named + '|' + name);
+                if (mapped == null) {
+                    continue;
+                }
+                for (int i = 0; i < mapped.size(); i++) {
+                    String candidate = mapped.get(i);
+                    if (seen.add(candidate)) {
+                        out.add(candidate);
+                    }
+                }
+            }
+        }
+        for (String name : names) {
+            if (seen.add(name)) {
+                out.add(name);
+            }
+        }
+        return out.toArray(new String[out.size()]);
+    }
 
     private Mappings() {
     }
@@ -145,12 +214,14 @@ final class Mappings {
                 String key = parts[0] + '|' + parts[1] + '|' + parts[2];
                 memFwd.put(key, runtimeName);
                 memRev.put(parts[0] + '|' + runtimeName + '|' + parts[2], parts[1]);
+                recordOwnerName(ownerNames, parts[0], parts[1], runtimeName);
             } else if ("O".equals(kind) && parts.length >= 5) {
                 String runtimeName = official ? parts[3]
                         : (named ? parts[4] : parts[1]);
                 String key = parts[0] + '|' + parts[1] + '|' + parts[2];
                 memFwd.put(key, runtimeName);
                 memRev.put(parts[0] + '|' + runtimeName + '|' + parts[2], parts[1]);
+                recordOwnerName(ownerNames, parts[0], parts[1], runtimeName);
             } else if ("N".equals(kind) && parts.length >= 3) {
                 String runtimeName = official ? parts[1]
                         : (named ? parts[2] : parts[0]);

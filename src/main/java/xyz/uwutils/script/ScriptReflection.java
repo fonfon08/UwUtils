@@ -74,41 +74,46 @@ public final class ScriptReflection {
 
     public static void init() {
         for (ReflectedField f : ReflectedField.values()) {
-            if (!f.srgName.isEmpty()) {
-                try {
-                    f.field = f.owner.getDeclaredField(f.srgName);
-                } catch (NoSuchFieldException ignored) {
-                }
-            }
-            if (f.field == null && !f.name.isEmpty()) {
-                try {
-                    f.field = f.owner.getDeclaredField(f.name);
-                } catch (NoSuchFieldException e) {
-                    failed = true;
-                    return;
-                }
-            }
-            f.field.setAccessible(true);
-        }
-        for (ReflectedMethod m : ReflectedMethod.values()) {
-            if (!m.srgName.isEmpty()) {
-                try {
-                    m.method = m.owner.getDeclaredMethod(m.srgName, m.params);
-                } catch (NoSuchMethodException ignored) {
-                }
-            }
-            if (m.method == null) {
-                if (m.name.isEmpty()) {
+            String[] candidates = xyz.uwutils.runtime.ReflectNames.expand(
+                    f.owner, f.srgName, f.name);
+            Field found = null;
+            for (String candidate : candidates) {
+                if (candidate == null || candidate.isEmpty()) {
                     continue;
                 }
                 try {
-                    m.method = m.owner.getDeclaredMethod(m.name, m.params);
-                } catch (NoSuchMethodException e) {
-                    failed = true;
-                    return;
+                    found = f.owner.getDeclaredField(candidate);
+                    break;
+                } catch (NoSuchFieldException ignored) {
                 }
             }
-            m.method.setAccessible(true);
+            if (found == null) {
+                failed = true;
+                return;
+            }
+            found.setAccessible(true);
+            f.field = found;
+        }
+        for (ReflectedMethod m : ReflectedMethod.values()) {
+            String[] candidates = xyz.uwutils.runtime.ReflectNames.expand(
+                    m.owner, m.srgName, m.name);
+            Method found = null;
+            for (String candidate : candidates) {
+                if (candidate == null || candidate.isEmpty()) {
+                    continue;
+                }
+                try {
+                    found = m.owner.getDeclaredMethod(candidate, m.params);
+                    break;
+                } catch (NoSuchMethodException ignored) {
+                }
+            }
+            if (found == null) {
+                failed = true;
+                return;
+            }
+            found.setAccessible(true);
+            m.method = found;
         }
     }
 }

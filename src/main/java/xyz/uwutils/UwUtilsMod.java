@@ -77,12 +77,18 @@ public class UwUtilsMod {
     private static boolean firstTick = true;
     private static boolean insertHeld;
 
-    @SubscribeEvent
-    public void onGuiOpen(net.minecraftforge.client.event.GuiOpenEvent e) {
-        if (e.gui instanceof net.minecraft.client.gui.GuiMainMenu
-                && !(e.gui instanceof xyz.uwutils.gui.UwUtilsMainMenu)) {
-            e.gui = new xyz.uwutils.gui.UwUtilsMainMenu();
+    /** INSERT toggles the ClickGUI: closes it when open, opens it in world or on the vanilla main menu. */
+    private static void pollInsertKey() {
+        boolean down = Keyboard.isKeyDown(Keyboard.KEY_INSERT);
+        if (down && !insertHeld) {
+            if (mc.currentScreen instanceof xyz.uwutils.gui.uw.UwUtilsScreen) {
+                mc.displayGuiScreen(null);
+            } else if (ModuleManager.gui != null && (mc.currentScreen == null
+                    || mc.currentScreen instanceof net.minecraft.client.gui.GuiMainMenu)) {
+                ModuleManager.gui.enable();
+            }
         }
+        insertHeld = down;
     }
 
     @SubscribeEvent
@@ -90,23 +96,13 @@ public class UwUtilsMod {
         if (e.phase != TickEvent.Phase.END) {
             return;
         }
+        pollInsertKey();
         if (xyz.uwutils.util.PacketQueue.active) {
             xyz.uwutils.util.PacketQueue.tick();
         }
         if (mc.thePlayer == null || mc.theWorld == null) {
-            boolean insertDown = Keyboard.isKeyDown(Keyboard.KEY_INSERT);
-            if (insertDown && !insertHeld && ModuleManager.gui != null
-                    && mc.currentScreen instanceof xyz.uwutils.gui.UwUtilsMainMenu) {
-                ModuleManager.gui.enable();
-            }
-            insertHeld = insertDown;
             return;
         }
-        boolean insertDown = Keyboard.isKeyDown(Keyboard.KEY_INSERT);
-        if (insertDown && !insertHeld && mc.currentScreen == null && ModuleManager.gui != null) {
-            ModuleManager.gui.enable();
-        }
-        insertHeld = insertDown;
         if (firstTick) {
             firstTick = false;
             xyz.uwutils.script.ScriptManager.reload();
@@ -121,7 +117,11 @@ public class UwUtilsMod {
                 continue;
             }
             if (mc.currentScreen == null) {
-                this.pollBind(m);
+                // INSERT is owned by pollInsertKey; a second toggle here would
+                // reopen the GUI on the same key press that just closed it.
+                if (m != ModuleManager.gui) {
+                    this.pollBind(m);
+                }
             } else if (mc.currentScreen instanceof ClickGui
                     || mc.currentScreen instanceof xyz.uwutils.gui.moon.MoonScreen
                     || mc.currentScreen instanceof xyz.uwutils.gui.uw.UwUtilsScreen) {

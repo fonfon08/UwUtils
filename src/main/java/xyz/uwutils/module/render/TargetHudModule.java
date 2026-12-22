@@ -16,7 +16,6 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.lwjgl.opengl.GL11;
@@ -132,19 +131,6 @@ public class TargetHudModule extends Module {
         lastAttackedAt = System.currentTimeMillis();
     }
 
-    /** Records whoever hit us so the HUD shows their health while trading. */
-    @SubscribeEvent
-    public void onHurt(LivingHurtEvent e) {
-        if (e.entity != mc.thePlayer || e.source == null) {
-            return;
-        }
-        net.minecraft.entity.Entity source = e.source.getEntity();
-        if (source instanceof EntityLivingBase && source != mc.thePlayer && source.isEntityAlive()) {
-            lastAttacker = (EntityLivingBase) source;
-            lastAttackerAt = System.currentTimeMillis();
-        }
-    }
-
     private static boolean valid(EntityLivingBase e) {
         return e != null && e != mc.thePlayer && e.isEntityAlive() && e.worldObj == mc.theWorld
                 && e.getDistanceToEntity(mc.thePlayer) <= MAX_TARGET_DISTANCE;
@@ -184,6 +170,14 @@ public class TargetHudModule extends Module {
     public void onUpdate() {
         if (mc.thePlayer == null || mc.theWorld == null || mode == Mode.Disabled) {
             return;
+        }
+        // Vanilla tracks the last entity that damaged us; no Forge hurt event
+        // (CMPack has no LivingHurtEvent class).
+        EntityLivingBase attacker = mc.thePlayer.getLastAttacker();
+        if (attacker != null && attacker != mc.thePlayer && attacker.isEntityAlive()
+                && (mc.thePlayer.hurtTime > 0 || mc.thePlayer.getLastAttackerTime() == mc.thePlayer.ticksExisted)) {
+            lastAttacker = attacker;
+            lastAttackerAt = System.currentTimeMillis();
         }
         EntityLivingBase found = pickTarget();
         if (found == null) {

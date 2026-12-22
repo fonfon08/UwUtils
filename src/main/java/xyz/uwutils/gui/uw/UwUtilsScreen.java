@@ -37,25 +37,26 @@ import java.util.Set;
  */
 public final class UwUtilsScreen extends GuiScreen {
 
-    private static final int ACCENT = 0xFF6EA8FE;
-    private static final int ACCENT_DEEP = 0xFF3F6FD8;
+    // Melatonin palette: lavender accent over a purple-black slab.
+    private static final int ACCENT = 0xFFB794F6;
+    private static final int ACCENT_DEEP = 0xFF7C5CBF;
 
-    private static final int COL_TEXT = 0xFFF2F4F8;
-    private static final int COL_TEXT_SOFT = 0xFFB7BECD;
-    private static final int COL_TEXT_DIM = 0xFF8A90A0;
-    private static final int COL_TEXT_MUTED = 0xFF5E6472;
+    private static final int COL_TEXT = 0xFFF2EEFB;
+    private static final int COL_TEXT_SOFT = 0xFFDCD5EE;
+    private static final int COL_TEXT_DIM = 0xFFB8AAD0;
+    private static final int COL_TEXT_MUTED = 0xFF7A7194;
 
-    private static final int COL_PANEL_TOP = 0xF6111216;
-    private static final int COL_PANEL_BOTTOM = 0xF60B0C10;
-    private static final int COL_BORDER = 0xFF2A2C35;
-    private static final int COL_FIELD = 0xFF15161B;
-    private static final int COL_FIELD_BORDER = 0xFF2B2D37;
-    private static final int COL_ROW_HOVER = 0x12FFFFFF;
+    private static final int COL_PANEL_TOP = 0xF6141024;
+    private static final int COL_PANEL_BOTTOM = 0xF60C0916;
+    private static final int COL_BORDER = 0xFF2E2742;
+    private static final int COL_FIELD = 0xFF120E1E;
+    private static final int COL_FIELD_BORDER = 0xFF352C4D;
+    private static final int COL_ROW_HOVER = 0x14FFFFFF;
     private static final int COL_DIVIDER = 0x18FFFFFF;
-    private static final int COL_TRACK = 0xFF23252E;
-    private static final int COL_BOX = 0xFF15161B;
-    private static final int COL_BOX_BORDER = 0xFF3A3D49;
-    private static final int COL_INK = 0xFF0B0E14;
+    private static final int COL_TRACK = 0xFF231C36;
+    private static final int COL_BOX = 0xFF120E1E;
+    private static final int COL_BOX_BORDER = 0xFF40365A;
+    private static final int COL_INK = 0xFF0B0814;
 
     private static final float PANEL_MAX = 432.0F;
     private static final float PANEL_MIN = 180.0F;
@@ -550,7 +551,7 @@ public final class UwUtilsScreen extends GuiScreen {
         }
 
         MoonRender.setAlpha(alpha);
-        MoonRender.rect(0.0F, 0.0F, sw, sh, MoonRender.argb(0x05060A, 0.62F));
+        MoonRender.rect(0.0F, 0.0F, sw, sh, MoonRender.argb(0x0A0814, 0.62F));
 
         MoonRender.rect(px - 1.0F, py - 1.0F, size + 2.0F, size + 2.0F, 0x99000000);
         MoonRender.gradientV(px, py, size, size, COL_PANEL_TOP, COL_PANEL_BOTTOM);
@@ -615,7 +616,7 @@ public final class UwUtilsScreen extends GuiScreen {
         boolean searchHover = inside(mouseX, mouseY, searchX, searchY, searchW, searchH);
         MoonRender.rect(searchX, searchY, searchW, searchH, COL_FIELD);
         MoonRender.outlineRect(searchX, searchY, searchW, searchH, 1.0F,
-                searchFocused ? ACCENT : (searchHover ? 0xFF3C3F4C : COL_FIELD_BORDER));
+                searchFocused ? ACCENT : (searchHover ? 0xFF5C4E80 : COL_FIELD_BORDER));
         MoonRender.iconSearch(searchX + 5.0F, searchY + 5.5F, 9.0F, searchFocused ? ACCENT : COL_TEXT_MUTED);
 
         float textX = searchX + 18.0F;
@@ -776,7 +777,7 @@ public final class UwUtilsScreen extends GuiScreen {
             MoonRender.iconCheck(x + 1.0F, y + 1.0F, box - 2.0F, COL_INK);
         } else {
             MoonRender.rect(x, y, box, box, COL_BOX);
-            MoonRender.outlineRect(x, y, box, box, 1.0F, hover ? 0xFF525A6E : COL_BOX_BORDER);
+            MoonRender.outlineRect(x, y, box, box, 1.0F, hover ? 0xFF5C4E80 : COL_BOX_BORDER);
         }
     }
 

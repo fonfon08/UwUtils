@@ -48,15 +48,6 @@ final class RuntimeBootstrap {
         RuntimeLog.info("runtime handlers registered");
         NativeBridge.progress(97, "Applying runtime hooks");
         RuntimeTransformer.applyAll();
-        try {
-            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getMinecraft();
-            if (mc != null && mc.currentScreen instanceof net.minecraft.client.gui.GuiMainMenu
-                    && !(mc.currentScreen instanceof xyz.uwutils.gui.UwUtilsMainMenu)) {
-                mc.displayGuiScreen(new xyz.uwutils.gui.UwUtilsMainMenu());
-            }
-        } catch (Throwable throwable) {
-            RuntimeLog.failure("main menu swap", throwable);
-        }
         RuntimeDiag.boot();
         RuntimeLog.info("RuntimeBootstrap.boot finished");
     }

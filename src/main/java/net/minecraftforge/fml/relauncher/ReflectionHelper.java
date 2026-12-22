@@ -16,9 +16,11 @@ public class ReflectionHelper {
     public static Field findField(Class<?> classToAccess, String... fieldNames) {
         RuntimeException error = new RuntimeException(
                 "Unable to find field, searched: " + String.join(", ", fieldNames));
+        String[] candidates = xyz.uwutils.runtime.ReflectNames.expand(
+                classToAccess, fieldNames);
         for (Class<?> type = classToAccess; type != null && type != Object.class;
              type = type.getSuperclass()) {
-            for (String name : fieldNames) {
+            for (String name : candidates) {
                 try {
                     Field field = type.getDeclaredField(name);
                     field.setAccessible(true);
@@ -80,9 +82,11 @@ public class ReflectionHelper {
 
     public static <E> Method findMethod(Class<? super E> classToAccess, E instance,
                                         String[] methodNames, Class<?>... parameterTypes) {
+        String[] candidates = xyz.uwutils.runtime.ReflectNames.expand(
+                classToAccess, methodNames);
         for (Class<?> type = classToAccess; type != null && type != Object.class;
              type = type.getSuperclass()) {
-            for (String name : methodNames) {
+            for (String name : candidates) {
                 try {
                     Method method = type.getDeclaredMethod(name, parameterTypes);
                     method.setAccessible(true);

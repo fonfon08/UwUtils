@@ -197,8 +197,9 @@ public final class Access {
     }
 
     private static Field field(Class<?> owner, String... names) {
+        String[] candidates = xyz.uwutils.runtime.ReflectNames.expand(owner, names);
         for (Class<?> type = owner; type != null; type = type.getSuperclass()) {
-            for (String name : names) {
+            for (String name : candidates) {
                 try {
                     Field field = type.getDeclaredField(name);
                     field.setAccessible(true);
@@ -211,8 +212,9 @@ public final class Access {
     }
 
     private static Method method(Class<?> owner, String[] names, Class<?>... parameters) {
+        String[] candidates = xyz.uwutils.runtime.ReflectNames.expand(owner, names);
         for (Class<?> type = owner; type != null; type = type.getSuperclass()) {
-            for (String name : names) {
+            for (String name : candidates) {
                 try {
                     Method method = type.getDeclaredMethod(name, parameters);
                     method.setAccessible(true);

@@ -228,9 +228,6 @@ public class FakeLagModule extends Module {
         if (ghost == null || BlinkModule.ghost != null || LagRangeModule.ghost != null || !Chat.inWorld() || mc.isSingleplayer()) {
             return;
         }
-        if (SettingsModule.hideFirstPersonSelfEsp.enabled && mc.gameSettings.thirdPersonView == 0) {
-            return;
-        }
         if (caughtUp && !PlayerUtils.isMoving()) {
             return;
         }

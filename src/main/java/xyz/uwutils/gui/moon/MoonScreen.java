@@ -427,11 +427,10 @@ public final class MoonScreen extends GuiScreen {
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         if (finishedClosing()) {
+            // displayGuiScreen(null) resolves to the vanilla GuiMainMenu when no world is loaded.
             Minecraft mc = Minecraft.getMinecraft();
-            if (mc.thePlayer == null || mc.theWorld == null) {
-                mc.displayGuiScreen(new xyz.uwutils.gui.UwUtilsMainMenu());
-            } else {
-                mc.displayGuiScreen(null);
+            mc.displayGuiScreen(null);
+            if (mc.thePlayer != null && mc.theWorld != null) {
                 mc.setIngameFocus();
             }
             open = false;

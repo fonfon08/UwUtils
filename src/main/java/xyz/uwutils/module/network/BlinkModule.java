@@ -112,9 +112,6 @@ public class BlinkModule extends Module {
         if (ghost == null || !Chat.inWorld()) {
             return;
         }
-        if (SettingsModule.hideFirstPersonSelfEsp.enabled && mc.gameSettings.thirdPersonView == 0) {
-            return;
-        }
         Render3D.entityBox(ghost, 2, Theme.getRGB(0.0), e.partialTicks);
     }
 

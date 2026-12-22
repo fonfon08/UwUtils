@@ -681,7 +681,7 @@
         "enabled":  false,
         "noToggle":  false,
         "hidden":  false,
-        "key":  54,
+        "key":  210,
         "lite":  true,
         "failed":  null,
         "settings":  [
@@ -819,11 +819,6 @@
                          {
                              "t":  "toggle",
                              "name":  "Add brackets to distance",
-                             "value":  false
-                         },
-                         {
-                             "t":  "toggle",
-                             "name":  "Hide first person self ESP",
                              "value":  false
                          },
                          {

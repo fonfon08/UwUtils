@@ -203,7 +203,8 @@ public class GuiModule extends Module {
     @Override
     public void onEnable() {
         boolean inWorld = mc.thePlayer != null && mc.theWorld != null;
-        boolean atMainMenu = mc.currentScreen instanceof xyz.uwutils.gui.UwUtilsMainMenu;
+        boolean atMainMenu = mc.currentScreen instanceof net.minecraft.client.gui.GuiMainMenu
+                || mc.currentScreen == null;
         if ((inWorld || atMainMenu) && !(mc.currentScreen instanceof UwUtilsScreen)) {
             if (inWorld && xyz.uwutils.module.movement.TimerModule.speed > 0.0f) {
                 MoveUtils.resetTimer();
