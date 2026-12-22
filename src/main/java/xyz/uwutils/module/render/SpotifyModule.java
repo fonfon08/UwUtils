@@ -379,7 +379,7 @@ public class SpotifyModule extends Module {
         conn.setConnectTimeout(5000);
         conn.setReadTimeout(5000);
         conn.setRequestMethod("GET");
-        conn.setRequestProperty("User-Agent", "UwUtils/1.0.0 (+https://github.com/fonfon08/UwUtils)");
+        conn.setRequestProperty("User-Agent", "UwUtils/1.0.1 (+https://github.com/fonfon08/UwUtils)");
         conn.setRequestProperty("Accept", "application/json");
         try {
             int code = conn.getResponseCode();

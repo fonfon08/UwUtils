@@ -42,7 +42,7 @@ public final class MoonHud {
     public static final Property<Boolean> cFontProperty = new Property<Boolean>("CFont", Boolean.TRUE);
     public static final Property<Boolean> watermarkProperty = new Property<Boolean>("Watermark", Boolean.TRUE);
     public static final Property<String> watermarkTextProperty = new Property<String>(
-            "Watermark Text", "UwUtils \24771.0.0", watermarkProperty::getValue);
+            "Watermark Text", "UwUtils \24771.0.1", watermarkProperty::getValue);
     public static final EnumProperty<ColorMode> watermarkColorModeProperty = new EnumProperty<ColorMode>(
             "W-Color Mode", ColorMode.BLEND, watermarkProperty::getValue);
     public static final Property<Integer> watermarkColorProperty = new Property<Integer>(

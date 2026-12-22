@@ -756,7 +756,7 @@ public final class GuiKuroAltManager extends GuiScreen {
         connection.setRequestMethod(method);
         connection.setDoOutput("POST".equals(method));
         connection.setRequestProperty("Accept", "application/json");
-        connection.setRequestProperty("User-Agent", "UwUtils/1.0.0");
+        connection.setRequestProperty("User-Agent", "UwUtils/1.0.1");
         connection.setConnectTimeout(10000);
         connection.setReadTimeout(15000);
         return connection;

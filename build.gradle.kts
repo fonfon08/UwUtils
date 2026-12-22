@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "xyz.uwutils"
-version = "1.0.0"
+version = "1.0.1"
 
 val asmVersion = "9.7.1"
 

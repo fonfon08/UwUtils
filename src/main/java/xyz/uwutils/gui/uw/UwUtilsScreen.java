@@ -792,7 +792,7 @@ public final class UwUtilsScreen extends GuiScreen {
         }
         MoonRender.stringCenter(MoonFonts.TINY, MoonRender.trim(MoonFonts.TINY, hint, size - 90.0F),
                 px + 14.0F, py + size - 12.0F, COL_TEXT_MUTED);
-        String version = "v1.0.0";
+        String version = "v1.0.1";
         float vw = MoonFonts.TINY.getWidth(version);
         MoonRender.stringCenter(MoonFonts.TINY, version, px + size - 14.0F - vw, py + size - 12.0F, COL_TEXT_MUTED);
     }

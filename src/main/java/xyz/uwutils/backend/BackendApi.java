@@ -115,7 +115,7 @@ public final class BackendApi {
             connection.setReadTimeout(15000);
             connection.setUseCaches(false);
             connection.setRequestProperty("Accept", "application/json");
-            connection.setRequestProperty("User-Agent", "UwUtils/1.0.0");
+            connection.setRequestProperty("User-Agent", "UwUtils/1.0.1");
             if (token != null) {
                 connection.setRequestProperty("Authorization", "Bearer " + token);
             }
